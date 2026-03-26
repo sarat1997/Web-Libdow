@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIBDOW | Tienda Mística</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root { --oro: #d4af37; --fondo: #0a0a0c; --tarjeta: #1a1a1e; --verde: #25d366; --rojo: #ff4444; }
+    body { background: var(--fondo); color: #e0e0e0; font-family: 'Quicksand', sans-serif; margin: 0; overflow-x: hidden; }
+    
+    .cart-trigger { position: fixed; top: 20px; right: 20px; background: var(--oro); color: black; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1001; box-shadow: 0 5px 20px rgba(212,175,55,0.4); }
+    .badge { position: absolute; top: 0; right: 0; background: white; color: black; font-size: 12px; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--oro); }
+
+    header { text-align: center; padding: 30px 10px; }
+    .logo-container { width: 100%; max-width: 420px; margin: 0 auto; }
+    .logo-container img { width: 100%; height: auto; cursor: pointer; }
+
+    /* --- HERO SLIDER VIRAL (COLOR DIFERENCIADO) --- */
+    #viral-area { max-width: 1200px; margin: 0 auto 40px; padding: 0 15px; position: relative; overflow: hidden; }
+    .hero-slider { position: relative; height: 380px; background: #0f111a; border-radius: 20px; overflow: hidden; border: 1px solid #1c1f2e; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+    .hero-track { display: flex; height: 100%; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .hero-slide { min-width: 100%; height: 100%; display: flex; align-items: center; justify-content: space-between; position: relative; padding: 0 40px; box-sizing: border-box; }
+    .hero-img { height: 85%; width: auto; max-width: 40%; object-fit: contain; border-radius: 15px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.2); z-index: 2; }
+    .hero-content { width: 55%; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; }
+    .hero-tag { color: var(--oro); font-family: 'Cinzel'; font-weight: 700; letter-spacing: 2px; font-size: 0.7rem; margin-bottom: 8px; display: block; }
+    .hero-title { font-family: 'Cinzel'; font-size: 1.8rem; margin: 5px 0 10px 0; color: white; line-height: 1.2; }
+    .hero-desc { color: #888; font-size: 0.85rem; line-height: 1.4; margin-bottom: 15px; }
+    .hero-price { font-size: 1.5rem; color: var(--oro); font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    .hero-old-price { text-decoration: line-through; color: #666; font-size: 1rem; font-weight: normal; }
+    .btn-hero { background: var(--oro); color: black; border: none; padding: 10px 25px; border-radius: 5px; font-family: 'Cinzel'; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.8rem; }
+    .hero-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--oro); width: 0%; z-index: 10; }
+    .hero-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); border: 1px solid var(--oro); color: var(--oro); border-radius: 50%; width: 35px; height: 35px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1rem; z-index: 15; }
+    .hero-prev { left: 10px; } .hero-next { right: 10px; }
+
+    /* --- CATÁLOGO --- */
+    .filter-bar { text-align: center; margin-bottom: 30px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0 10px; }
+    .filter-btn { background: transparent; border: 1px solid var(--oro); color: var(--oro); padding: 8px 15px; border-radius: 25px; cursor: pointer; font-family: 'Cinzel'; font-weight: bold; transition: 0.3s; text-transform: uppercase; font-size: 0.7rem; }
+    .filter-btn.active { background: var(--oro); color: black; }
+    .filter-btn.btn-oferta { border-color: var(--rojo); color: var(--rojo); }
+
+    .container { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 10px 40px; }
+    @media (min-width: 768px) { .container { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 0 20px 40px; } }
+
+    .card { background: var(--tarjeta); border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; transition: 0.3s ease; position: relative; display: flex; flex-direction: column; }
+    .card:hover { border-color: var(--oro); box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); transform: translateY(-5px); }
+    .tag { position: absolute; top: 12px; padding: 4px 10px; border-radius: 5px; font-weight: bold; font-size: 9px; z-index: 10; font-family: 'Cinzel'; }
+    .sale-tag { left: 12px; background: var(--rojo); color: white; }
+    .viral-tag { right: 12px; background: var(--oro); color: black; }
+
+    .slider { position: relative; width: 100%; aspect-ratio: 1/1; background: #000; overflow: hidden; }
+    .slider-inner { display: flex; transition: 0.5s ease; height: 100%; }
+    .slider-inner img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; }
+    .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.4); color: white; border: none; padding: 8px; cursor: pointer; border-radius: 50%; font-size: 9px; z-index: 5; }
+    
+    .card-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+    .card-title { font-family: 'Cinzel'; font-size: 1rem; margin: 0; color: white; min-height: 2.4em; cursor: pointer; }
+    .card-desc { font-size: 0.8rem; color: #888; margin: 8px 0; height: 3em; overflow: hidden; line-height: 1.4; }
+    .price-box { margin-top: auto; margin-bottom: 20px; }
+    .current-price { font-size: 1.2rem; font-weight: 700; color: var(--oro); }
+    .old-price { text-decoration: line-through; color: #666; font-size: 0.85rem; margin-right: 6px; }
+    .btn-add { background: var(--oro); color: black; border: none; padding: 10px; border-radius: 8px; font-family: 'Cinzel'; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.85rem; }
+
+    /* --- VISTA DETALLE Y SIDEBAR --- */
+    #view-detail { display: none; max-width: 1000px; margin: 40px auto; padding: 20px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+    @media (min-width: 768px) { .detail-grid { grid-template-columns: 1fr 1fr; } }
+    .btn-back { background: transparent; border: 1px solid var(--oro); color: var(--oro); padding: 10px 20px; border-radius: 5px; cursor: pointer; font-family: 'Cinzel'; margin-bottom: 20px; display: inline-block; font-size: 0.8rem; }
+    
+    #sidebar { position: fixed; top: 0; right: -100%; width: 100%; max-width: 380px; height: 100vh; background: #111; z-index: 2000; transition: 0.4s; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.8); }
+    #sidebar.active { right: 0; }
+    .side-content { flex-grow: 1; overflow-y: auto; padding: 15px; }
+    .cart-item { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 12px; align-items: center; }
+    .cart-item img { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; }
+    .qty-select { background: #222; border: 1px solid var(--oro); color: white; padding: 2px; border-radius: 4px; font-size: 0.75rem; }
+    .remove-item { color: var(--rojo); cursor: pointer; font-size: 0.7rem; text-decoration: underline; margin-left: 8px; }
+
+    /* CORRECCIÓN: Botón Enviar Pedido Estilo Original */
+    .side-footer { padding: 20px; background: #16161a; border-top: 1px solid #222; }
+    .btn-whatsapp { 
+      width: 100%; 
+      background: var(--verde); 
+      color: white; 
+      border: none; 
+      padding: 16px; 
+      border-radius: 10px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      display: flex; 
+      justify-content: center; 
+      gap: 10px; 
+      align-items: center; 
+      font-size: 0.95rem; 
+      transition: 0.3s;
+    }
+    .btn-whatsapp:hover { background: #1ebe57; transform: translateY(-2px); }
+
+    #loader { position: fixed; inset: 0; background: var(--fondo); display: flex; justify-content: center; align-items: center; z-index: 3000; flex-direction: column; }
+    .spinner { border: 3px solid rgba(212,175,55,0.1); border-left-color: var(--oro); width: 40px; height: 40px; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- RESPONSIVE MÓVIL --- */
+    @media (max-width: 768px) {
+      .hero-slider { height: 320px; background: #0f111a; }
+      .hero-slide { padding: 25px; }
+      .hero-img { display: block; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 70%; opacity: 0.35; max-width: 50%; z-index: 1; }
+      .hero-content { width: 100%; position: relative; z-index: 5; }
+      .hero-title { font-size: 1.4rem; }
+      .hero-desc { font-size: 0.8rem; -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; width: 85%; }
+      header { padding: 20px 5px; }
+      .logo-container { max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div><p style="font-family:Cinzel; margin-top:15px; color:var(--oro)">Sincronizando el oráculo...</p></div>
+
+<div class="cart-trigger" onclick="toggleSidebar()">
+  <i class="fas fa-shopping-bag"></i>
+  <span class="badge" id="count">0</span>
+</div>
+
+<header data-aos="fade-down" onclick="goHome()">
+  <div class="logo-container">
+    <img src="https://i.imgur.com/VtmOrP0.png" alt="LIBDOW Logo">
+  </div>
+  <p style="letter-spacing: 2px; color: #666; font-size: 0.75rem; margin-top: 5px;">PORTAL DE LUZ Y ESENCIAS</p>
+</header>
+
+<div id="view-catalog">
+  <div id="viral-area">
+    <div class="hero-slider">
+      <div class="hero-track" id="hero-track"></div>
+      <div class="hero-progress" id="hero-progress"></div>
+      <button class="hero-arrow hero-prev" id="hero-prev"><i class="fas fa-chevron-left"></i></button>
+      <button class="hero-arrow hero-next" id="hero-next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterData('todos', event)">Todo</button>
+    <button class="filter-btn" onclick="filterData('portaincienso', event)">Portainciensos</button>
+    <button class="filter-btn" onclick="filterData('incienso', event)">Inciensos</button>
+    <button class="filter-btn btn-oferta" onclick="filterData('ofertas', event)"><i class="fas fa-star"></i> Ofertas</button>
+  </div>
+  
+  <div class="container" id="grid"></div>
+</div>
+
+<div id="view-detail">
+  <button class="btn-back" onclick="goHome()"><i class="fas fa-arrow-left"></i> Volver</button>
+  <div id="detail-content"></div>
+</div>
+
+<div id="sidebar">
+  <div style="padding:15px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222">
+    <h3 style="font-family:Cinzel; margin:0; font-size: 1.1rem;">TU SELECCIÓN</h3>
+    <i class="fas fa-times" onclick="toggleSidebar()" style="cursor:pointer"></i>
+  </div>
+  <div class="side-content" id="cart-list"></div>
+  <div class="side-footer">
+    <div class="delivery-section" style="margin-bottom:15px; padding:10px; background:#222; border-radius:8px;">
+      <p style="font-family:'Cinzel'; font-size:0.75rem; margin:0 0 8px 0; color:var(--oro)">MÉTODO DE ENTREGA</p>
+      <select id="envio-zona" style="width:100%; padding:8px; background:#111; color:white; border:1px solid #444; font-size:0.8rem" onchange="toggleEnvio(this.value)">
+        <option value="">¿Dónde recibes tu magia?</option>
+        <option value="Lima">Lima (Motorizado)</option>
+        <option value="Provincia">Provincia (Shalom / Olva)</option>
+      </select>
+      <input type="text" id="envio-distrito" placeholder="Escribe tu distrito" style="width:100%; padding:8px; background:#111; color:white; border:1px solid #444; margin-top:8px; box-sizing:border-box; display:none; font-size:0.8rem">
+      <input type="text" id="envio-ciudad" placeholder="Escribe tu ciudad" style="width:100%; padding:8px; background:#111; color:white; border:1px solid #444; margin-top:8px; box-sizing:border-box; display:none; font-size:0.8rem">
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-weight:700; font-size: 0.9rem;">
+      <span>TOTAL</span><span id="total-price" style="color:var(--oro)">S/ 0.00</span>
+    </div>
+    <button class="btn-whatsapp" onclick="checkout()"><i class="fab fa-whatsapp"></i> ENVIAR PEDIDO</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init();
+  const URL_API = "https://script.google.com/macros/s/AKfycbw6t3mjQexCc6Cow6RkvzlwirdvjdGOqDyPbTSm-SiojHoWmYWS61PyDxW2xmAbY-MqoQ/exec"; 
+  let allProducts = [];
+  let cart = [];
+  let currentHeroSlide = 0;
+  let heroInterval;
+  let currentVirales = [];
+
+  async function loadData() {
+    try {
+      const res = await fetch(URL_API);
+      allProducts = await res.json();
+      currentVirales = allProducts.filter(p => String(p.viral).toUpperCase() === "TRUE" && String(p.stock).toUpperCase() === "TRUE");
+      if(currentVirales.length > 0) initHeroSlider(currentVirales);
+      else document.getElementById('viral-area').style.display = 'none';
+      render(allProducts);
+      document.getElementById('loader').style.display = 'none';
+    } catch (e) { console.error("Error:", e); }
+  }
+
+  function initHeroSlider(virales) {
+    const track = document.getElementById('hero-track');
+    track.innerHTML = virales.map((p) => {
+      const isSale = String(p.en_oferta).toUpperCase() === "TRUE";
+      const pNormal = parseFloat(p.precio || 0);
+      const pSale = parseFloat(p.precio_oferta || 0);
+      const fPrice = isSale ? pSale : pNormal;
+      const originalIdx = allProducts.findIndex(ap => ap.titulo === p.titulo);
+      return `
+        <div class="hero-slide">
+          <div class="hero-content">
+            <span class="hero-tag">TENDENCIA VIRAL 🔥</span>
+            <h2 class="hero-title">${p.titulo}</h2>
+            <p class="hero-desc">${p.descripcion || ""}</p>
+            <span class="hero-price">
+              ${isSale ? `<span class="hero-old-price">S/ ${pNormal.toFixed(2)}</span>` : ''}
+              S/ ${fPrice.toFixed(2)}
+            </span>
+            <button class="btn-hero" onclick="openDetail(${originalIdx})">DESCUBRIR MÁS</button>
+          </div>
+          <img src="${p.imagen_1}" class="hero-img">
+        </div>`;
+    }).join('');
+    document.getElementById('hero-prev').onclick = () => { clearInterval(heroInterval); changeHeroSlide(-1, virales.length); startHeroAutoPlay(virales.length); };
+    document.getElementById('hero-next').onclick = () => { clearInterval(heroInterval); changeHeroSlide(1, virales.length); startHeroAutoPlay(virales.length); };
+    startHeroAutoPlay(virales.length);
+  }
+
+  function changeHeroSlide(dir, total) {
+    currentHeroSlide = (currentHeroSlide + dir + total) % total;
+    document.getElementById('hero-track').style.transform = `translateX(-${currentHeroSlide * 100}%)`;
+  }
+
+  function startHeroAutoPlay(total) {
+    if(total <= 1) { document.querySelectorAll('.hero-arrow').forEach(a => a.style.display='none'); return; }
+    const progress = document.getElementById('hero-progress');
+    function move() {
+      progress.style.transition = 'none'; progress.style.width = '0%';
+      setTimeout(() => { progress.style.transition = 'width 5s linear'; progress.style.width = '100%'; }, 50);
+      changeHeroSlide(1, total);
+    }
+    progress.style.width = '100%';
+    heroInterval = setInterval(move, 5000);
+  }
+
+  function render(data) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    data.forEach((p) => {
+      const originalIdx = allProducts.findIndex(ap => ap.titulo === p.titulo);
+      const isSale = String(p.en_oferta).toUpperCase() === "TRUE";
+      const isViral = String(p.viral).toUpperCase() === "TRUE";
+      const pNormal = parseFloat(p.precio || 0);
+      const pSale = parseFloat(p.precio_oferta || 0);
+      const fPrice = isSale ? pSale : pNormal;
+      const imgs = [p.imagen_1, p.imagen_2, p.imagen_3, p.imagen_4].filter(u => u && u.length > 5);
+      if(String(p.stock).toUpperCase() !== "TRUE") return;
+      grid.innerHTML += `
+        <div class="card" data-aos="fade-up">
+          ${isSale ? '<div class="tag sale-tag">OFERTA</div>' : ''}
+          ${isViral ? '<div class="tag viral-tag">🔥 VIRAL</div>' : ''}
+          <div class="slider" id="grid-s-${originalIdx}">
+            <div class="slider-inner card-img-tap" onclick="openDetail(${originalIdx})" style="cursor:pointer">
+              ${imgs.map(img => `<img src="${img}">`).join('')}
+            </div>
+            ${imgs.length > 1 ? `
+              <button class="nav-arrow prev" onclick="moveSlide('grid-s-${originalIdx}', -1)" style="left:8px; position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.4); color:white; border:none; border-radius:50%; padding:8px; cursor:pointer; font-size:8px; z-index:5;"><i class="fas fa-chevron-left"></i></button>
+              <button class="nav-arrow next" onclick="moveSlide('grid-s-${originalIdx}', 1)" style="right:8px; position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.4); color:white; border:none; border-radius:50%; padding:8px; cursor:pointer; font-size:8px; z-index:5;"><i class="fas fa-chevron-right"></i></button>
+            ` : ''}
+          </div>
+          <div class="card-body">
+            <h3 class="card-title" onclick="openDetail(${originalIdx})">${p.titulo}</h3>
+            <p class="card-desc">${p.descripcion || ""}</p>
+            <div class="price-box">
+              ${isSale ? `<span class="old-price">S/ ${pNormal.toFixed(2)}</span>` : ''}
+              <span class="current-price">S/ ${fPrice.toFixed(2)}</span>
+            </div>
+            <button class="btn-add" onclick="addToCart(${originalIdx})">Añadir al Carrito</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  function openDetail(index) {
+    const p = allProducts[index];
+    const isSale = String(p.en_oferta).toUpperCase() === "TRUE";
+    const fPrice = isSale ? parseFloat(p.precio_oferta) : parseFloat(p.precio);
+    const imgs = [p.imagen_1, p.imagen_2, p.imagen_3, p.imagen_4].filter(u => u && u.length > 5);
+    document.getElementById('view-catalog').style.display = 'none';
+    document.getElementById('view-detail').style.display = 'block';
+    window.scrollTo(0, 0);
+    document.getElementById('detail-content').innerHTML = `
+      <div class="detail-grid">
+        <div class="slider" id="detail-slider">
+          <div class="slider-inner">${imgs.map(img => `<img src="${img}" style="border-radius:15px; width:100%">`).join('')}</div>
+        </div>
+        <div>
+          <h2 style="font-family:Cinzel; color:var(--oro); font-size:1.8rem; margin:0 0 10px 0">${p.titulo}</h2>
+          <span style="font-size:2.2rem; display:block; margin-bottom:20px; font-weight:700; color:var(--oro)">S/ ${fPrice.toFixed(2)}</span>
+          <button class="btn-add" style="padding:15px; font-size:1rem; margin-bottom:25px" onclick="addToCart(${index})">AÑADIR AL CARRITO</button>
+          <h4 style="font-family:Cinzel; color:var(--oro); border-bottom:1px solid #333; padding-bottom:5px; font-size:0.9rem">DETALLES MÍSTICOS</h4>
+          <div style="line-height:1.6; color:#bbb; white-space:pre-line; font-size:0.85rem">${p.detalles || ""}</div>
+        </div>
+      </div>`;
+  }
+
+  function moveSlide(id, dir) {
+    const el = document.getElementById(id); const inner = el.querySelector('.slider-inner');
+    const count = inner.querySelectorAll('img').length;
+    let current = parseInt(el.dataset.index || 0);
+    current = (current + dir + count) % count; el.dataset.index = current;
+    inner.style.transform = `translateX(-${current * 100}%)`;
+  }
+
+  function goHome() { 
+    document.getElementById('view-detail').style.display = 'none'; 
+    document.getElementById('view-catalog').style.display = 'block'; 
+  }
+
+  function filterData(cat, event) {
+    goHome();
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('viral-area').style.display = (cat === 'todos') ? 'block' : 'none';
+    if(cat === 'todos') {
+        render(allProducts);
+        startHeroAutoPlay(currentVirales.length);
+    } else {
+        clearInterval(heroInterval);
+        if(cat === 'ofertas') render(allProducts.filter(p => String(p.en_oferta).toUpperCase() === "TRUE"));
+        else if(cat === 'incienso') render(allProducts.filter(p => parseFloat(p.precio) === 8.00));
+        else if(cat === 'portaincienso') render(allProducts.filter(p => parseFloat(p.precio) !== 8.00));
+    }
+  }
+
+  function addToCart(index) {
+    const p = allProducts[index];
+    const price = parseFloat(p.precio || 0);
+    const isEsencia = (price === 8.00);
+    const existing = cart.find(i => i.name === p.titulo);
+    if(existing) existing.qty++;
+    else cart.push({ name: p.titulo, price, priceSale: parseFloat(p.precio_oferta), img: p.imagen_1, qty: 1, isEsencia, enOfertaIndividual: String(p.en_oferta).toUpperCase() === "TRUE"});
+    updateUI(); toggleSidebar(true);
+  }
+
+  function updateUI() {
+    const totalEsencias = cart.reduce((acc, item) => item.isEsencia ? acc + item.qty : acc, 0);
+    const aplicaPromoGlobal = totalEsencias >= 4;
+    document.getElementById('count').innerText = cart.reduce((acc, i) => acc + i.qty, 0);
+    const list = document.getElementById('cart-list'); list.innerHTML = '';
+    let subtotalFinal = 0;
+    cart.forEach((item, i) => {
+      let pFinal = (item.enOfertaIndividual || (item.isEsencia && aplicaPromoGlobal)) ? item.priceSale : item.price;
+      subtotalFinal += (pFinal * item.qty);
+      list.innerHTML += `
+        <div class="cart-item">
+          <img src="${item.img}">
+          <div style="flex-grow:1">
+            <div style="font-weight:700; font-size:0.8rem">${item.name}</div>
+            <div style="color:var(--oro); font-weight:700; font-size:0.85rem">
+               ${pFinal < item.price ? `<span style="text-decoration:line-through; color:#666; font-size:0.7rem; margin-right:5px">S/ ${item.price.toFixed(2)}</span>` : ''}
+               S/ ${pFinal.toFixed(2)}
+            </div>
+            <div style="display:flex; align-items:center; margin-top:4px">
+              <select class="qty-select" onchange="cart[${i}].qty=parseInt(this.value); updateUI()">
+                ${[1,2,3,4,5,6,7,8,9,10,15,20].map(v => `<option value="${v}" ${item.qty == v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <span class="remove-item" onclick="cart.splice(${i},1); updateUI()">Quitar</span>
+            </div>
+            ${(aplicaPromoGlobal && item.isEsencia) ? '<span style="font-size:0.6rem; color:var(--verde); display:block; margin-top:2px">¡PROMO 4+!</span>' : ''}
+          </div>
+        </div>`;
+    });
+    document.getElementById('total-price').innerText = `S/ ${subtotalFinal.toFixed(2)}`;
+  }
+
+  function toggleSidebar(forceOpen = false) { 
+    const sb = document.getElementById('sidebar'); if(forceOpen) sb.classList.add('active'); else sb.classList.toggle('active'); 
+  }
+  function toggleEnvio(val) {
+    document.getElementById('envio-distrito').style.display = (val === 'Lima') ? 'block' : 'none';
+    document.getElementById('envio-ciudad').style.display = (val === 'Provincia') ? 'block' : 'none';
+  }
+
+  async function checkout() {
+    if(cart.length === 0) return;
+    const zona = document.getElementById('envio-zona').value;
+    const d = document.getElementById('envio-distrito').value.trim();
+    const c = document.getElementById('envio-ciudad').value.trim();
+    if(!zona) { alert("🔮 Selecciona zona."); return; }
+    if(zona==='Lima' && !d) { alert("📍 Escribe tu distrito."); return; }
+    if(zona==='Provincia' && !c) { alert("📍 Escribe tu ciudad."); return; }
+    const totalEsencias = cart.reduce((acc, item) => item.isEsencia ? acc + item.qty : acc, 0);
+    const promo = totalEsencias >= 4;
+    let total = 0;
+    const detail = cart.map(i => {
+      let pf = ((i.isEsencia && promo) || i.enOfertaIndividual) ? i.priceSale : i.price;
+      total += (pf * i.qty); return `• ${i.qty}x ${i.name} (S/ ${pf.toFixed(2)})`;
+    }).join('\n');
+    const msg = `🔮 *PEDIDO LIBDOW*\n--------------------------\n${detail}\n--------------------------\n*TOTAL: S/ ${total.toFixed(2)}*\n\n📍 Envío: ${zona} - ${(zona==='Lima'?d:c)}`;
+    window.open(`https://wa.me/51902858394?text=${encodeURIComponent(msg)}`, '_blank');
+    cart = []; updateUI(); toggleSidebar();
+  }
+  loadData();
+</script>
+</body>
+</html>
